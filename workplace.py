@@ -1,10 +1,11 @@
 from datetime import date
+import sys
 
 
 class Worker:
 
-    def __init__(self, *args, **kwargs):
-        self.name: str = kwargs.get('name')
+    def __init__(self, name, *args, **kwargs):
+        self.name: str = name
         self.jobs: list[str] = []
         self.last_worked: date = kwargs.get('last_worked')
 
@@ -15,42 +16,36 @@ class Worker:
         self.jobs.append(job)
 
 
+class Job:
+
+    def __init__(self, name, worker_max, *args, **kwargs) -> None:
+        self.name: str = name
+        self.worker_max: int = worker_max or sys.maxsize
+        self.workers: dict[str:Worker] = dict()
+        self.desc = kwargs.get('desc')
+
+    def add_worker(self, worker: Worker) -> None:
+        if len(self.workers) >= self.worker_max: return print('Job is full.')
+        self.workers[worker.name] = worker
+
+
 class Workplace:
 
-    def __init__(self, *args, **kwargs):
-        self.name: str = kwargs['name']
-        self.workers: list[Worker] = []
-        self.jobs: dict[str:list[Worker]] = {}
-        self.job_workers_shift: dict[str:int] = {}
-        self.open_days = []
-
-    def add_worker(self, worker: Worker, job: str) -> None:
-        self.workers.append(worker)
-        worker.add_job(job)
-        try:
-            self.jobs[job].append(worker)
-        except KeyError as e:
-            print(f'{job.capitalize()} Job was not found')
-
-    def add_job(self, job: str, shift_workers: int) -> None:
-        self.jobs[job] = []
-        self.job_workers_shift[job] = shift_workers
-
-    def set_schedule(self, *days: str) -> None:
-        self.open_days: list[str] = days
-
     def __str__(self) -> str:
-        workers_str = [worker.__str__() for worker in self.workers]
-        return f'{self.name}\nOpen On {"".join(self.open_days)}\nJobs: {"".join(self.jobs.keys())}\nWorkers: {"".join(workers_str)}'
+        pass
+
+    def __init__(self, name, *args, **kwargs):
+        self.name: str = name
+        self.jobs: dict[str:Job] = {}
+        self.open_days = kwargs.get('schedule') or []
+        self.desc = kwargs.get('desc')
+
+    def add_job(self, job: Job) -> None:
+        self.jobs[job.name] = job
+
+    def set_schedule(self, days: list[str]) -> None:
+        self.open_days: list[str] = days
 
 
 if __name__ == '__main__':
-    weekend_store: Workplace = Workplace(name='Weekend')
-    weekend_store.add_job('Male Guard', 1)
-
-    dave = Worker(name='Dave')
-
-    weekend_store.add_worker(dave, 'Male Guard')
-    
-
-    print(weekend_store)
+   pass
